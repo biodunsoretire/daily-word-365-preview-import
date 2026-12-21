@@ -1,4 +1,5 @@
 name: Sync PR #69 into preview site
+# Triggered by a follow-up update so the preview sync runs from the default branch.
 
 on:
   push:
