@@ -5,6 +5,8 @@ import gzip
 import json
 import os
 import pathlib
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -296,6 +298,9 @@ OYCB_BOOK_CODES = {book:book for book,_ in BOOKS}
 def clean_usfm_verse(value):
     value = re.sub(r"\\f\b.*?\\f\*", " ", value, flags=re.S)
     value = re.sub(r"\\x\b.*?\\x\*", " ", value, flags=re.S)
+    # USFM \w words may carry attributes after a pipe, e.g. |strong="G3752".
+    # Keep the Greek word itself but never publish source metadata as scripture.
+    value = re.sub(r'\|?(?:strong|lemma|x-morph|src|gloss)="[^"]*"', " ", value, flags=re.I)
     value = re.sub(r"\\[a-zA-Z0-9]+\*?", " ", value)
     value = value.replace("|", " ")
     return re.sub(r"\s+", " ", value).strip()
@@ -671,6 +676,9 @@ def build_oycb():
 def main():
     structure = build_structure()
     build_bible("KJV", structure)
+    # Reconcile KJV verse/footnote boundaries against the public-domain 1769 reference.
+    # This preserves Strong's markup while preventing marginal notes from replacing Scripture.
+    subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("audit_kjv.py")), "--apply"], check=True)
     build_bible("BSB", structure)
     build_weymouth()
     build_swete_lxx()
@@ -689,7 +697,7 @@ def main():
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
         "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
         "notes": [
-            "KJV: public domain; text supplied by Bolls Life.",
+            "KJV: public domain; base text supplied by Bolls Life, with verse/footnote boundaries reconciled against the eBible.org standardized 1769 KJV reference by scripts/audit_kjv.py.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
             "LXX: 39-book Old Testament coverage. 38 books use Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Proverbs retains Swete's 29-chapter Greek arrangement rather than forcing the 31-chapter Hebrew/English numbering. Ecclesiastes is supplemented from eBible.org GRCLXX, identified by that source as Public Domain. Each source and licence is separately attributed; source files are converted to chapter JSON. Swete source: https://github.com/nathans/lxx-swete ; pinned revision: 26bad3eb42bba98471d154c954e36a6f30a0279d ; CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; Ecclesiastes supplement: https://ebible.org/details.php?id=grclxx .",
