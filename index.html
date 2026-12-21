@@ -1786,7 +1786,25 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
 </style>
 
 <style id="dw365-fixed-reader-workspace">
-#view-reader.reader-workspace-fixed{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important}#view-reader.reader-workspace-fixed>*{flex-shrink:0}#view-reader .reader-reading-window{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:12px}#view-reader .reader-greek-library{margin:0 0 10px;padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-bg)}#view-reader #readBook optgroup{font-weight:750;color:var(--gold-glow)}#view-reader #readBook option:disabled{color:var(--text-muted)}
+#view-reader.reader-workspace-fixed{
+  display:flex!important;flex-direction:column!important;min-height:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+#view-reader.reader-workspace-fixed>*{flex:0 0 auto!important;min-height:0;}
+#view-reader.reader-workspace-fixed>#readerReadingWindow{
+  display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  padding:0 0 calc(32px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:40px;
+}
+#view-reader #readScripture{
+  min-height:0!important;max-height:none!important;overflow:visible!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+}
+#view-reader #lxxExtendedReader{max-width:100%;overflow:visible;}
+#view-reader #readBook optgroup{font-weight:750;color:var(--gold-glow)}
+#view-reader #readBook option:disabled{color:var(--text-muted)}
 </style>
 </head>
 <body>
@@ -2169,12 +2187,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
     <div class="reader-reading-window" id="readerReadingWindow">
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
-    <div class="reader-greek-library">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-        <div><strong style="color:var(--gold-glow);">Expanded Septuagint Library</strong><div class="sub">Additional ancient Greek books and textual additions from the Swete edition.</div></div>
-        
-      </div>
-      <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
+    <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
         <div class="row" style="gap:6px;flex-wrap:wrap;">
           <select id="lxxExtBook" aria-label="Septuagint book" onchange="onLxxExtendedBookChange(this.value)" style="flex:2;min-width:160px;"></select>
           <select id="lxxExtChapter" aria-label="Septuagint chapter" onchange="loadLxxExtendedChapter()" style="flex:1;min-width:90px;"></select>
@@ -2188,7 +2201,6 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
         <div id="lxxExtScripture" class="scripture" aria-live="polite">Choose a book and chapter to begin reading.</div>
         <div id="lxxExtStatus" class="sub" style="margin-top:8px;">The Greek source text is included in the app's library. Use Offline Assets to save all 217 available chapters to device storage. Odes 4 and Wisdom 15 are absent from the pinned source transcription.</div>
       </div>
-    </div>
 
     </div>
 
@@ -3534,7 +3546,9 @@ function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
   const prevBehavior = box.style.scrollBehavior;
   box.style.scrollBehavior = "auto";
   const offset = (anchor && anchor.verseNum === targetV) ? (anchor.offsetWithinVerse || 0) : 0;
-  box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop + offset);
+  const boxRect = box.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  box.scrollTop = Math.max(0, box.scrollTop + elRect.top - boxRect.top + offset);
   requestAnimationFrame(() => { box.style.scrollBehavior = prevBehavior || ""; });
 }
 
@@ -6024,10 +6038,10 @@ async function compareMemoryVersions() {
 function buildReaderBookOptions() {
   const isLxx = getVersion() === "LXX";
   const active = getActiveReaderBooks();
-  const nt = BOOKS.filter(row => row[0] >= 40);
   const ot = active.filter(row => row[0] <= 39);
+  const nt = active.filter(row => row[0] >= 40);
   const opts = rows => rows.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  return `<optgroup label="New Testament"${isLxx ? " disabled" : ""}>${opts(nt)}</optgroup><optgroup label="Greek Library"><option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · LXX only"}</option></optgroup><optgroup label="Old Testament">${opts(ot)}</optgroup>`;
+  return `<option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · LXX only"}</option><optgroup label="Old Testament">${opts(ot)}</optgroup><optgroup label="New Testament"${isLxx ? " disabled" : ""}>${opts(nt)}</optgroup>`;
 }
 let lastRegularReaderBook = "Genesis";
 function onReaderBookSelectChange(value) {
@@ -6258,7 +6272,7 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   if (preserveOpts?.scrollTop) {
     box.scrollTop = 0;
   } else {
-    restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, selectedReaderVerse);
+    restoreScrollAnchorInstant("readerReadingWindow", "rv-", preserveOpts?.anchor, selectedReaderVerse);
   }
 }
 function selectReaderVerse(vNum) {
@@ -6273,7 +6287,7 @@ function selectReaderVerse(vNum) {
   syncRangeEndOptions();
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   // Selecting a verse in the dropdown must navigate the reader to that verse.
-  restoreScrollAnchorInstant("readScripture", "rv-", null, verseNumber);
+  restoreScrollAnchorInstant("readerReadingWindow", "rv-", null, verseNumber);
   setTtsStatus("reader", `Selected Verse ${verseNumber}`);
   saveLastAppPosition();
 }
@@ -8162,7 +8176,7 @@ select.font-sel,select.ver {
 
 
 <script id="dw365-reader-workspace-sizing">
-(function(){function sync(){const r=document.getElementById("view-reader");if(!r||r.style.display==="none"||!r.offsetParent)return;const d=document.querySelector(".dock");const top=r.getBoundingClientRect().top;const dh=d?Math.max(0,innerHeight-d.getBoundingClientRect().top):12;r.style.height=Math.max(260,innerHeight-top-dh-12)+"px";r.classList.add("reader-workspace-fixed")}window.addEventListener("resize",sync,{passive:true});document.addEventListener("click",e=>{if(e.target.closest(".nav-item"))requestAnimationFrame(sync)});document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(sync));window.addEventListener("load",()=>requestAnimationFrame(sync));window.dw365SyncReaderWorkspace=sync})();
+(function(){function sync(){const r=document.getElementById("view-reader");if(!r||r.style.display==="none"||!r.offsetParent)return;const d=document.querySelector(".dock");const top=Math.max(0,r.getBoundingClientRect().top);const dh=d?Math.max(0,innerHeight-d.getBoundingClientRect().top):12;const available=Math.max(140,innerHeight-top-dh-12);r.style.height=available+"px";r.style.maxHeight=available+"px";r.classList.add("reader-workspace-fixed")}window.addEventListener("resize",sync,{passive:true});window.addEventListener("orientationchange",()=>requestAnimationFrame(sync));if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>requestAnimationFrame(sync));document.addEventListener("click",e=>{if(e.target.closest(".nav-item"))requestAnimationFrame(sync)});document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(sync));window.addEventListener("load",()=>requestAnimationFrame(sync));window.dw365SyncReaderWorkspace=sync})();
 </script>
 </body>
 
