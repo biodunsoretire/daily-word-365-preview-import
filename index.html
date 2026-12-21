@@ -4219,7 +4219,20 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
     clearSpeakingHighlights();
     const domId=item.domId || `${idPrefix}${item.verse}`;
     const verseEl=document.getElementById(domId);
-    if(verseEl){verseEl.classList.add("speaking-verse");verseEl.scrollIntoView({behavior:"smooth",block:"center"});}
+    if(verseEl){
+      verseEl.classList.add("speaking-verse");
+      if(context==="reader"){
+        /* Keep audio-follow scrolling inside the Scripture viewport; never scroll the section or masthead. */
+        const viewport=document.getElementById("readerReadingWindow");
+        if(viewport){
+          const vr=viewport.getBoundingClientRect(), er=verseEl.getBoundingClientRect();
+          const target=viewport.scrollTop+(er.top-vr.top)-(viewport.clientHeight-er.height)/2;
+          viewport.scrollTo({top:Math.max(0,target),behavior:"smooth"});
+        }
+      } else {
+        verseEl.scrollIntoView({behavior:"smooth",block:"center"});
+      }
+    }
     const statusLabel=item.label || `Verse ${item.verse} of ${ttsQueue[ttsQueue.length-1].verse}`;
     setTtsStatus(context,`Reading ${statusLabel}`);
     const spokenText=((ver==="YOR" || ver==="OYCB") && !hasNativeYor)?normalizeYorubaForTts(item.text):item.text;
@@ -8768,4 +8781,30 @@ body.reader-workspace-active { overflow:hidden!important; }
 }
 #view-reader #lxxExtStatus { display:none!important; }
 #view-reader #readBook option:disabled { color:var(--text-muted)!important; }
+</style>
+
+<style id="dw365-lock-reader-section-during-audio">
+/* Audio-follow may move Scripture, never the masthead or Bible & Search section rows. */
+#view-reader.reader-workspace-fixed {
+  position:relative!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:pan-y!important;
+}
+#view-reader.reader-workspace-fixed > .sec-head,
+#view-reader.reader-workspace-fixed > .reader-nav-layout,
+#view-reader.reader-workspace-fixed > .reader-sticky-hud,
+#view-reader.reader-workspace-fixed > .reader-search-box {
+  flex:0 0 auto!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+}
+#view-reader.reader-workspace-fixed > #readerReadingWindow {
+  flex:1 1 0!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scroll-behavior:smooth;
+}
 </style>
