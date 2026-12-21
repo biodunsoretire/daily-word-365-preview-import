@@ -3941,6 +3941,8 @@ async function replenishNativeReaderQueue() {
       const verses = await fetchChapter(bookName, chapter, ver);
       if (readerNativeRefillSession !== ttsSessionId || !readerContinuousActive) return;
       if (!verses?.length) break;
+      const chapterIntro = makeReaderChapterIntro(bookName, chapter);
+      if (chapterIntro) appended.push({ text: chapterIntro.text, label: chapterIntro.label });
       verses.forEach(item => appended.push({
         text: ((ver === "YOR" || ver === "OYCB") && !readerNativeRefillHasYorubaVoice)
           ? normalizeYorubaForTts(item.text) : item.text,
@@ -4097,6 +4099,17 @@ function pickBestAndroidVoice(ver) {
   return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && v.default) ||
          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
 }
+function makeReaderChapterIntro(bookName, chapter) {
+  const book = String(bookName || "").trim();
+  const chap = Number(chapter);
+  if (!book || !Number.isFinite(chap) || chap < 1) return null;
+  return {
+    verse: 0,
+    kind: "chapter-intro",
+    label: `${book} chapter ${chap}`,
+    text: `Now reading ${book}, chapter ${chap}.`
+  };
+}
 function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglish = false, repeat = false) {
   if (!("speechSynthesis" in window)) { showToast("Text-to-Speech is not supported in this browser."); return; }
   if (!itemsList || !itemsList.length) return;
@@ -4122,6 +4135,12 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
       showToast("Please load the required NLT or MSG chapter in Bible Reader before listening.");
       return;
     }
+  }
+  if (context === "reader" && itemsList[0]?.kind !== "chapter-intro") {
+    const bookName = document.getElementById("readBook")?.value;
+    const chapter = document.getElementById("readChap")?.value;
+    const intro = makeReaderChapterIntro(bookName, chapter);
+    if (intro) itemsList = [intro, ...itemsList];
   }
   const continuousReaderRequested = context === "reader" && readerContinuousActive;
   stopTts(true);
@@ -4169,6 +4188,8 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
             const verses=await fetchChapter(bookName,chapter,ver);
             if (session!==ttsSessionId || !readerContinuousActive) return;
             if (!verses?.length) break;
+            const chapterIntro = makeReaderChapterIntro(bookName, chapter);
+            if (chapterIntro) nativeQueue.push({ text: chapterIntro.text, label: chapterIntro.label });
             verses.forEach(item=>nativeQueue.push({
               text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
               label: `${bookName} ${chapter}:${item.verse}`
@@ -4323,7 +4344,9 @@ async function loadNextReaderTtsChapter(session, continueSpeaking) {
     document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">V. ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     document.getElementById("readVerseFrom").value = String(selectedReaderVerse);
     syncRangeEndOptions(); renderVerses(verses);
-    ttsQueue = verses; ttsIndex = 0;
+    const chapterIntro = makeReaderChapterIntro(nextBook, nextChap);
+    ttsQueue = chapterIntro ? [chapterIntro, ...verses] : verses;
+    ttsIndex = 0;
     continueSpeaking();
   } catch (e) {
     if (session === ttsSessionId) { readerContinuousActive = false; setTtsStatus("reader", "Unable to continue reading; stopped"); ttsActiveContext = null; }
