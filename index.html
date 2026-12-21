@@ -1806,6 +1806,56 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
 #view-reader #readBook optgroup{font-weight:750;color:var(--gold-glow)}
 #view-reader #readBook option:disabled{color:var(--text-muted)}
 </style>
+
+<style id="dw365-regular-reader-only-scroll">
+/* Regular Bible & Search: fixed controls, with one scroll viewport for Scripture. */
+body.reader-workspace-active { overflow:hidden!important; }
+#view-reader.reader-workspace-fixed {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  overscroll-behavior:none;
+}
+#view-reader.reader-workspace-fixed > * {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  position:relative!important;
+  top:auto!important;
+}
+#view-reader.reader-workspace-fixed > #readerReadingWindow {
+  display:block!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch;
+  box-sizing:border-box!important;
+  padding:0 0 calc(36px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:48px!important;
+}
+#view-reader #readScripture {
+  min-height:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  padding-bottom:calc(3.5rem + env(safe-area-inset-bottom))!important;
+}
+#view-reader #readScripture::after {
+  content:"";
+  display:block;
+  height:2.5rem;
+  width:100%;
+}
+#view-reader #lxxExtStatus { display:none!important; }
+#view-reader #lxxExtendedReader { max-width:100%; overflow:visible; }
+#view-reader #readBook option:disabled { color:var(--text-muted); }
+</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -5463,6 +5513,17 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function pinFirstThreeSectionRows(sectionId) {
   const card=document.getElementById(`view-${sectionId}`);
   if(!card) return;
+  if(sectionId==="reader") {
+    // The reader uses a fixed flex workspace; its rows are fixed by layout,
+    // not sticky positioning. Only the Bible text viewport may scroll.
+    Array.from(card.children).forEach(el=>{
+      el.classList.remove("section-pinned-row");
+      ["position","top","zIndex","background"].forEach(prop=>el.style.removeProperty(prop.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())));
+    });
+    card.classList.add("reader-workspace-fixed");
+    if(window.dw365SyncReaderWorkspace) window.dw365SyncReaderWorkspace();
+    return;
+  }
   card.classList.add("section-has-fixed-rows");
   const children=Array.from(card.children);
   const headingIndex=children.findIndex(el=>el.classList.contains("sec-head"));
@@ -5515,7 +5576,11 @@ function switchTab(tab) {
   if (tab === "reader") { onNavigatorModeChange(currentNavigatorMode); updateReaderHudLabel(); }
   if (tab === "tools") loadCurrentTool();
   if (tab === "download") refreshOfflineStatus();
-  requestAnimationFrame(() => pinFirstThreeSectionRows(tab));
+  requestAnimationFrame(() => {
+    pinFirstThreeSectionRows(tab);
+    if(tab==="reader" && window.dw365SyncReaderWorkspace) window.dw365SyncReaderWorkspace();
+  });
+  document.body.classList.toggle("reader-workspace-active",tab==="reader");
 }
 
 // A widget shortcut opens the requested section directly in the TWA.
