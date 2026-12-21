@@ -16,7 +16,7 @@ jobs:
       - name: Check out preview repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ui/reader-fixed-workspace-greek-navigator
           fetch-depth: 1
 
       - name: Check out PR #68 source
@@ -50,5 +50,5 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Sync PR #68 application and data fixes into preview"
-            git push origin HEAD:main
+            git push origin HEAD:ui/reader-fixed-workspace-greek-navigator
           fi
