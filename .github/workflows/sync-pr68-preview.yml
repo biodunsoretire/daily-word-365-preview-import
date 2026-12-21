@@ -1,0 +1,50 @@
+name: Sync PR #68 into preview site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-pr68-preview.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Check out PR #68 source
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: e98b9b1b2b8b6e7cf0ffbd7b179868d9056d7912
+          path: pr-source
+          fetch-depth: 0
+
+      - name: Copy every PR #68 change into preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pr-source
+          git diff --name-only 63d7a519bba35e41755dd187e1f7ba13818d85ab e98b9b1b2b8b6e7cf0ffbd7b179868d9056d7912 > /tmp/pr68-files.txt
+          cd ..
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            mkdir -p "$(dirname "$file")"
+            cp "pr-source/$file" "$file"
+          done < /tmp/pr68-files.txt
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Preview already matches PR #68."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Sync PR #68 fixes into preview site"
+            git push origin HEAD:main
+          fi
