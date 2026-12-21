@@ -599,6 +599,7 @@ def build_swete_lxx():
 
 
 LXX_EXTENDED_SOURCE_BOOKS = [
+    ("EST", "Esther (Greek, Additions A–F)", list(range(1, 11)), "19.Esther.txt"),
     ("1ES", "1 Esdras", list(range(1, 10)), "17.Esdras_A.txt"),
     ("JDT", "Judith", list(range(1, 17)), "20.Judith.txt"),
     ("TOB", "Tobit", list(range(1, 15)), "21.Tobias.txt"),
@@ -701,7 +702,7 @@ def main():
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
             "LXX: 39-book Old Testament coverage. 38 books use Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Proverbs retains Swete's 29-chapter Greek arrangement rather than forcing the 31-chapter Hebrew/English numbering. Ecclesiastes is supplemented from eBible.org GRCLXX, identified by that source as Public Domain. Each source and licence is separately attributed; source files are converted to chapter JSON. Swete source: https://github.com/nathans/lxx-swete ; pinned revision: 26bad3eb42bba98471d154c954e36a6f30a0279d ; CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; Ecclesiastes supplement: https://ebible.org/details.php?id=grclxx .",
-            "LXXEXT: Additional Greek Septuagint books from Henry Barclay Swete's edition, transcribed by Open Greek and Latin / First1KGreek and redistributed via nathans/lxx-swete at pinned revision 26bad3eb42bba98471d154c954e36a6f30a0279d. Digital text and annotations CC BY-SA 4.0. Includes 1 Esdras, Judith, Tobit, 1–4 Maccabees, Odes (including the Prayer of Manasseh), Wisdom of Solomon, Sirach, Psalms of Solomon, Psalm 151, Baruch, Letter of Jeremiah, Susanna, Old Greek Daniel, and Bel and the Dragon. The pinned transcription omits Odes 4 and Wisdom 15; these chapter numbers are not fabricated or silently renumbered. Letter of Jeremiah's source chapter 0 is mapped to one reader chapter while retaining its verse divisions. Source: https://github.com/nathans/lxx-swete ; licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
+            "LXXEXT: Additional Greek Septuagint books from Henry Barclay Swete's edition, transcribed by Open Greek and Latin / First1KGreek and redistributed via nathans/lxx-swete at pinned revision 26bad3eb42bba98471d154c954e36a6f30a0279d. Digital text and annotations CC BY-SA 4.0. Includes Esther (with Greek Additions A–F in their Swete positions), 1 Esdras, Judith, Tobit, 1–4 Maccabees, Odes (including the Prayer of Manasseh), Wisdom of Solomon, Sirach, Psalms of Solomon, Psalm 151, Baruch, Letter of Jeremiah, Susanna, Old Greek Daniel, and Bel and the Dragon. The pinned transcription omits Odes 4 and Wisdom 15; these chapter numbers are not fabricated or silently renumbered. Letter of Jeremiah's source chapter 0 is mapped to one reader chapter while retaining its verse divisions. Source: https://github.com/nathans/lxx-swete ; licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
             USFM_TRANSLATIONS["LXXSUP"]["notice"],
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
