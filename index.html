@@ -2249,7 +2249,6 @@ body.reader-workspace-active { overflow:hidden!important; }
           <button class="sm secondary" onclick="stepLxxExtendedChapter(1)">Next ›</button>
         </div>
         <div id="lxxExtScripture" class="scripture" aria-live="polite">Choose a book and chapter to begin reading.</div>
-        <div id="lxxExtStatus" class="sub" style="margin-top:8px;">The Greek source text is included in the app's library. Use Offline Assets to save all 217 available chapters to device storage. Odes 4 and Wisdom 15 are absent from the pinned source transcription.</div>
       </div>
 
     </div>
@@ -6106,7 +6105,7 @@ function buildReaderBookOptions() {
   const ot = active.filter(row => row[0] <= 39);
   const nt = active.filter(row => row[0] >= 40);
   const opts = rows => rows.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  return `<option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · LXX only"}</option><optgroup label="Old Testament">${opts(ot)}</optgroup><optgroup label="New Testament"${isLxx ? " disabled" : ""}>${opts(nt)}</optgroup>`;
+  return `<option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · unavailable for this translation"}</option><optgroup label="Old Testament">${opts(ot)}</optgroup><optgroup label="New Testament">${opts(nt)}</optgroup>`;
 }
 let lastRegularReaderBook = "Genesis";
 function onReaderBookSelectChange(value) {
@@ -8716,4 +8715,57 @@ select.font-sel,select.ver {
   .card.is-fullscreen #fsToolSelect { flex-basis:58px!important; }
   .card.is-fullscreen #fsToolChap { flex-basis:48px!important; }
 }
+</style>
+
+<style id="dw365-reader-final-workspace">
+/* Regular view: fixed reader controls, with Scripture as the only scroll area. */
+body.reader-workspace-active { overflow:hidden!important; }
+#view-reader.reader-workspace-fixed {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  box-sizing:border-box!important;
+}
+#view-reader.reader-workspace-fixed > * {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  position:relative!important;
+  top:auto!important;
+}
+#view-reader.reader-workspace-fixed > #readerReadingWindow {
+  display:block!important;
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  box-sizing:border-box!important;
+  padding:0 0 calc(20px + env(safe-area-inset-bottom))!important;
+  scroll-padding-top:12px!important;
+  scroll-padding-bottom:24px!important;
+}
+#view-reader #readScripture,
+#view-reader #lxxExtendedReader,
+#view-reader #lxxExtScripture {
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#view-reader #readScripture {
+  padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;
+}
+#view-reader #readScripture::after {
+  content:"";
+  display:block;
+  height:12px;
+  width:100%;
+}
+#view-reader #lxxExtStatus { display:none!important; }
+#view-reader #readBook option:disabled { color:var(--text-muted)!important; }
 </style>
