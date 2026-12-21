@@ -8811,9 +8811,16 @@ body.reader-workspace-active { overflow:hidden!important; }
 
 
 <style id="dw365-full-view-scripture-start-position">
-/* Full View: bring the first Scripture line closer to the translation selector. */
-.card.is-fullscreen #readerReadingWindow .scripture {
-  margin-top:2px!important;
-  padding-top:6px!important;
+/* Full View: place the Scripture immediately beneath the translation label. */
+.card.is-fullscreen .fs-mini-hud {
+  margin-bottom:27px!important;
+}
+.card.is-fullscreen #readerReadingWindow {
+  margin-top:0!important;
+  padding-top:0!important;
+}
+.card.is-fullscreen #readerReadingWindow > #readScripture {
+  margin-top:0!important;
+  padding-top:2px!important;
 }
 </style>
