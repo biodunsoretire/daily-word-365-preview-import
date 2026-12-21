@@ -1,0 +1,58 @@
+name: Sync PR #70 into preview site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-pr70-preview.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview repository
+        uses: actions/checkout@v4
+        with:
+          ref: ui/reader-fixed-workspace-greek-navigator
+          fetch-depth: 1
+
+      - name: Check out PR #70 source
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: 22147e71a38022ae1219dc83bdd43e23a87470a5
+          path: pr-source
+          fetch-depth: 0
+
+      - name: Copy PR #70 audio announcement changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pr-source
+          git diff --name-only d9caae5ecc2a7d9ee5a0f1d24466900467c80889 22147e71a38022ae1219dc83bdd43e23a87470a5 > /tmp/pr70-files.txt
+          cd ..
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            case "$file" in
+              .github/workflows/*) continue ;;
+            esac
+            if [ -f "pr-source/$file" ]; then
+              mkdir -p "$(dirname "$file")"
+              cp "pr-source/$file" "$file"
+            else
+              rm -f "$file"
+            fi
+          done < /tmp/pr70-files.txt
+          rm -rf pr-source
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Preview already matches PR #70."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Sync PR #70 Bible audio chapter announcements into preview"
+            git push origin HEAD:ui/reader-fixed-workspace-greek-navigator
+          fi
