@@ -27,7 +27,7 @@ jobs:
           path: pr-source
           fetch-depth: 0
 
-      - name: Copy every PR #68 change into preview
+      - name: Copy PR #68 application and data changes
         shell: bash
         run: |
           set -euo pipefail
@@ -36,15 +36,19 @@ jobs:
           cd ..
           while IFS= read -r file; do
             [ -n "$file" ] || continue
+            case "$file" in
+              .github/workflows/*) continue ;;
+            esac
             mkdir -p "$(dirname "$file")"
             cp "pr-source/$file" "$file"
           done < /tmp/pr68-files.txt
+          rm -rf pr-source
           git add -A
           if git diff --cached --quiet; then
             echo "Preview already matches PR #68."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Sync PR #68 fixes into preview site"
+            git commit -m "Sync PR #68 application and data fixes into preview"
             git push origin HEAD:main
           fi
