@@ -4606,7 +4606,7 @@ async function loadLxxExtendedChapter() {
   box.dataset.loaded="1";
   const verseSel=document.getElementById("lxxExtVerse");
   verseSel.innerHTML='<option value="">Verse</option>'+rows.map(row=>'<option value="'+Number(row.verse)+'">Verse '+Number(row.verse)+'</option>').join("");
-  document.getElementById("lxxExtStatus").textContent=book.name+" "+chapter+" · "+rows.length+" verses · Ancient Greek (Swete edition).";
+  // Greek library information is intentionally omitted from the reader workspace.
 }
 function selectLxxExtendedVerse(verse) {
   if(!verse) return;
