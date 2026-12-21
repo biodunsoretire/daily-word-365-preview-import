@@ -56,3 +56,5 @@ jobs:
             git commit -m "Sync PR #70 Bible audio chapter announcements into preview"
             git push origin HEAD:ui/reader-fixed-workspace-greek-navigator
           fi
+
+# Trigger preview synchronization.
