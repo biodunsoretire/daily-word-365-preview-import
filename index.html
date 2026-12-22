@@ -701,6 +701,17 @@
     .sec-head h2 { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 0.98rem; }
     .sec-head-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
     .sec-head-actions button { padding: 5px 7px; font-size: 0.68rem; white-space: nowrap; }
+    #view-plan5 > .plan-sec-head {
+      display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+      align-items:center; gap:6px; flex-wrap:nowrap;
+    }
+    #view-plan5 > .plan-sec-head > h2 { min-width:0; white-space:nowrap; }
+    #view-plan5 > .plan-sec-head > .plan-nav-actions {
+      display:flex; align-items:center; justify-content:center;
+      flex-wrap:nowrap; gap:5px; min-width:0;
+    }
+    #view-plan5 > .plan-sec-head > .plan-nav-actions button { flex:0 0 auto; }
+    #view-plan5 > .plan-sec-head > #fsBtn-plan5 { justify-self:end; white-space:nowrap; }
     #planPills { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
     #planPills .chap-pill { display:flex; justify-content:center; min-width:0; padding:6px 2px; margin:0; font-size:0.67rem; white-space:nowrap; }
     .wheeler-grid { grid-template-columns: 1.15fr 0.65fr 1fr; }
@@ -2263,40 +2274,25 @@ body.reader-workspace-active { overflow:hidden!important; }
 
   <!-- SECTION 2: 5-CHAP PLAN -->
   <div id="view-plan5" class="card" style="display:none;">
-    <div class="fs-mini-hud">
-      <div class="fs-mini-left">
-        <select id="fsPlanJumpSelect" class="fs-mini-nav" style="max-width:165px;" onchange="onFsPlanJump(this.value)" aria-label="Plan Chapter"></select>
-      </div>
-      <div class="fs-mini-right">
-        <button class="fs-mini-ico-btn" onclick="playPlanChapterAudio()" title="Play Chapter Audio" aria-label="Play">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        </button>
-        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-        </button>
-        <button class="fs-exit-mini" onclick="toggleSectionFullscreen('plan5')">✕ Exit</button>
-      </div>
-    </div>
-
-    <div class="sec-head">
+    <div class="sec-head plan-sec-head">
       <h2 id="planDayTitle">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Day 1 of 365</span>
       </h2>
-      <div class="sec-head-actions">
+      <div class="sec-head-actions plan-nav-actions">
         <button class="sm secondary" onclick="changePlanDay(-1)">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
         </button>
         <button class="sm" onclick="changePlanDay(1)">
           Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
-        <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
-        </button>
       </div>
+      <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+      </button>
     </div>
 
-    <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
+    <div class="sub fs-hide-in-fs" id="planProgressText">2/3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
     <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 12px;"></div>
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-plan">
@@ -5730,7 +5726,7 @@ function selectPlanVerse(vNum) { selectedPlanVerse = vNum; document.querySelecto
 async function loadPlanDay(preserveOpts = null) {
   document.getElementById("planDayTitle").innerHTML = `${ICON_CALENDAR}<span>Day ${planDay} of 365</span>`;
   const pct = Math.round((completedDays.length / 365) * 100);
-  document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
+  document.getElementById("planProgressText").textContent = `2/3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
   const todays = getTodaysFiveChapters(planDay);
   if (activePlanIndex >= todays.length) activePlanIndex = 0;
   document.getElementById("planPills").innerHTML = todays.map((item, idx) => `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${(BOOKS.find(b => b[1] === item.name)?.[3] || item.name.slice(0,3))} ${item.c}</span>`).join("");
