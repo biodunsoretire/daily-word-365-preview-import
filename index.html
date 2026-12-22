@@ -701,17 +701,17 @@
     .sec-head h2 { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 0.98rem; }
     .sec-head-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
     .sec-head-actions button { padding: 5px 7px; font-size: 0.68rem; white-space: nowrap; }
-    #view-plan5 > .plan-sec-head {
+    #view-plan5:not(.is-fullscreen) > .plan-sec-head {
       display:grid; grid-template-columns:minmax(0,1fr) auto auto;
       align-items:center; gap:6px; flex-wrap:nowrap;
     }
-    #view-plan5 > .plan-sec-head > h2 { min-width:0; white-space:nowrap; }
-    #view-plan5 > .plan-sec-head > .plan-nav-actions {
+    #view-plan5:not(.is-fullscreen) > .plan-sec-head > h2 { min-width:0; white-space:nowrap; }
+    #view-plan5:not(.is-fullscreen) > .plan-sec-head > .plan-nav-actions {
       display:flex; align-items:center; justify-content:center;
       flex-wrap:nowrap; gap:5px; min-width:0;
     }
-    #view-plan5 > .plan-sec-head > .plan-nav-actions button { flex:0 0 auto; }
-    #view-plan5 > .plan-sec-head > #fsBtn-plan5 { justify-self:end; white-space:nowrap; }
+    #view-plan5:not(.is-fullscreen) > .plan-sec-head > .plan-nav-actions button { flex:0 0 auto; }
+    #view-plan5:not(.is-fullscreen) > .plan-sec-head > #fsBtn-plan5 { justify-self:end; white-space:nowrap; }
     #planPills { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
     #planPills .chap-pill { display:flex; justify-content:center; min-width:0; padding:6px 2px; margin:0; font-size:0.67rem; white-space:nowrap; }
     .wheeler-grid { grid-template-columns: 1.15fr 0.65fr 1fr; }
